@@ -1,0 +1,385 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' https: http: data:; media-src * blob: data:; connect-src *;">
+  <title>World Radio FM — Single-DIN Receiver</title>
+  <link rel="stylesheet" href="../../node_modules/@fontsource/roboto/400.css">
+  <link rel="stylesheet" href="../../node_modules/@fontsource/roboto/500.css">
+  <link rel="stylesheet" href="../../node_modules/@fontsource/roboto/700.css">
+  <link rel="stylesheet" href="../../node_modules/@fontsource/roboto/900.css">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="app-shell" id="appShell">
+    <!-- Single-DIN Car Stereo / Hi-Fi Receiver Head Unit -->
+    <main class="head-unit" id="headUnit" aria-label="FM Radio Receiver">
+      <h1 class="visually-hidden">World Radio FM Receiver</h1>
+      <div class="faceplate">
+        <!-- TOP DECK ROW: LCD Display | DISP | Utility Bay | Rocker Up/Down -->
+        <div class="top-deck">
+          <!-- Amber Inset LCD Display -->
+          <section class="lcd-bezel" aria-label="Radio display">
+            <div class="lcd-screen" id="lcdScreen">
+              <div class="lcd-top-row">
+                <div class="lcd-left-flags">
+                  <span class="lcd-flag" id="statusBadge">READY</span>
+                  <span class="lcd-flag dim" id="stereoBadge">ST</span>
+                  <span class="lcd-flag dim" id="eqBadge">EQ:FLAT</span>
+                </div>
+                <div class="lcd-right-flags">
+                  <span class="lcd-flag hidden" id="sleepBadge">SLP 15M</span>
+                  <span class="lcd-flag" id="volLcdFlag">VOL 78</span>
+                  <span class="lcd-flag" id="codecBadge">FM</span>
+                </div>
+              </div>
+
+              <div class="lcd-center-row">
+                <div class="lcd-primary-readout" id="lcdPrimary">FM: 97.50</div>
+                <div class="lcd-viz-wrap">
+                  <canvas id="spectrumCanvas" class="lcd-spectrum" width="96" height="28" aria-hidden="true"></canvas>
+                </div>
+              </div>
+
+              <div class="lcd-bottom-row">
+                <span class="lcd-station-line" id="lcdStationLine">Press LIB to browse regions &amp; genres</span>
+                <span class="lcd-clock" id="oledClock">00:00</span>
+              </div>
+            </div>
+          </section>
+
+          <!-- Vertical DISP Pill Button -->
+          <button type="button" class="btn-disp" id="dispBtn" aria-label="Cycle display mode" title="Cycle Display Mode (D)">
+            DISP
+          </button>
+
+          <!-- Glossy Inset Utility / Control Strip -->
+          <div class="utility-bay" role="toolbar" aria-label="Receiver utilities and window controls">
+            <button type="button" class="bay-btn" id="favCurrentBtn" aria-label="Favorite current station" aria-pressed="false" title="Favorite Station (F)">
+              <svg aria-hidden="true" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/>
+              </svg>
+              <span>FAV</span>
+            </button>
+
+            <button type="button" class="bay-btn" id="memBtn" aria-label="Save current station to preset" aria-pressed="false" title="Arm Memory to save station to Presets 1-6">
+              <svg aria-hidden="true" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/>
+                <polyline points="17 21 17 13 7 13 7 21"/>
+                <polyline points="7 3 7 8 15 8"/>
+              </svg>
+              <span>MEM</span>
+            </button>
+
+            <button type="button" class="bay-btn active" id="staticBtn" aria-label="Toggle FM tuning static effect" aria-pressed="true" title="FM Static FX">
+              <svg aria-hidden="true" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M2 12h2"/>
+                <path d="M6 8v8"/>
+                <path d="M10 5v14"/>
+                <path d="M14 9v6"/>
+                <path d="M18 7v10"/>
+                <path d="M22 12h-2"/>
+              </svg>
+              <span>FX</span>
+            </button>
+
+            <button type="button" class="bay-btn" id="pinBtn" aria-label="Pin always on top" aria-pressed="false" title="Always on Top">
+              <svg aria-hidden="true" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M12 17v5"/>
+                <path d="M9 10.76a2 2 0 0 1-1.11 1.79l-1.78.9A2 2 0 0 0 5 15.24V16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-.76a2 2 0 0 0-1.11-1.79l-1.78-.9A2 2 0 0 1 15 10.76V7a1 1 0 0 1 1-1 2 2 0 0 0 0-4H8a2 2 0 0 0 0 4 1 1 0 0 1 1 1z"/>
+              </svg>
+              <span>PIN</span>
+            </button>
+
+            <span class="bay-divider" aria-hidden="true"></span>
+
+            <button type="button" class="bay-btn bay-win" id="minBtn" aria-label="Minimize window" title="Minimize">
+              <svg aria-hidden="true" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round">
+                <line x1="5" y1="12" x2="19" y2="12"/>
+              </svg>
+            </button>
+
+            <button type="button" class="bay-btn bay-win bay-close" id="closeBtn" aria-label="Close application" title="Close">
+              <svg aria-hidden="true" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round">
+                <line x1="6" y1="6" x2="18" y2="18"/>
+                <line x1="18" y1="6" x2="6" y2="18"/>
+              </svg>
+            </button>
+          </div>
+
+          <!-- Top-Right Up / Down Tuning Rocker -->
+          <div class="rocker-pair" role="group" aria-label="Tune station up or down">
+            <button type="button" class="rocker-btn rocker-left" id="tuneUpBtn" aria-label="Tune next station" title="Next Station">
+              <svg aria-hidden="true" viewBox="0 0 16 16" width="13" height="13" fill="currentColor">
+                <polygon points="8,3 14,13 2,13"/>
+              </svg>
+            </button>
+            <button type="button" class="rocker-btn rocker-right" id="tuneDownBtn" aria-label="Tune previous station" title="Previous Station">
+              <svg aria-hidden="true" viewBox="0 0 16 16" width="13" height="13" fill="currentColor">
+                <polygon points="8,13 14,3 2,3"/>
+              </svg>
+            </button>
+          </div>
+        </div>
+
+        <!-- BOTTOM DECK ROW: Rotary Knob | Power & Play Rings | 2x2 Matrix | 3x2 Presets | LIB & CLK -->
+        <div class="bottom-deck">
+          <!-- Left Rotary Volume Knob + Power + Play/Pause Circular Halo Buttons -->
+          <div class="rotary-section">
+            <div class="knob-housing">
+              <button
+                type="button"
+                class="rotary-dial"
+                id="volumeKnob"
+                aria-label="Volume rotary knob. Drag or scroll to adjust volume, click to mute"
+                title="Drag or scroll for Volume • Click to Mute (M)"
+              >
+                <span class="dial-dome" id="dialDome">
+                  <span class="dial-pip" aria-hidden="true"></span>
+                </span>
+              </button>
+              <div class="mic-dot-wrap" aria-hidden="true">
+                <span class="status-pin-led" id="powerLed"></span>
+                <span class="mic-label" id="knobSubLabel">VOL</span>
+              </div>
+            </div>
+
+            <button type="button" class="halo-round-btn active" id="powerBtn" aria-label="Power on or standby" aria-pressed="true" title="Power / Standby (P)">
+              <svg aria-hidden="true" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
+                <path d="M12 3v8"/>
+                <path d="M18.36 6.64a9 9 0 1 1-12.73 0"/>
+              </svg>
+              <span class="round-sub">PWR</span>
+            </button>
+
+            <span class="ir-sensor" aria-hidden="true"></span>
+
+            <button type="button" class="halo-round-btn" id="playBtn" aria-label="Play or pause radio" aria-pressed="false" title="Play / Pause (Space)">
+              <svg id="playIcon" aria-hidden="true" viewBox="0 0 24 24" width="17" height="17" fill="currentColor">
+                <polygon points="7,4 20,12 7,20"/>
+              </svg>
+              <svg id="pauseIcon" class="hidden" aria-hidden="true" viewBox="0 0 24 24" width="17" height="17" fill="currentColor">
+                <rect x="6" y="4" width="4.5" height="16" rx="1"/>
+                <rect x="13.5" y="4" width="4.5" height="16" rx="1"/>
+              </svg>
+              <span class="round-sub" id="playSubLabel">PLAY</span>
+            </button>
+          </div>
+
+          <!-- Center-Left 2x2 Control Block: SCAN / EQ / Prev / Next -->
+          <div class="key-block-2x2">
+            <button type="button" class="din-key" id="scanBtn" aria-label="Auto scan stations" aria-pressed="false" title="Auto-Scan Stations">
+              <span class="key-label">SCAN</span>
+              <span class="key-grip" aria-hidden="true"></span>
+            </button>
+
+            <button type="button" class="din-key" id="eqBtn" aria-label="Cycle audio equalizer preset" title="Cycle Equalizer (FLAT / BASS / POP / ROCK / JAZZ / VOCAL)">
+              <span class="key-label" id="eqKeyLabel">EQ</span>
+              <span class="key-grip" aria-hidden="true"></span>
+            </button>
+
+            <button type="button" class="din-key" id="prevBtn" aria-label="Previous station" title="Previous Station (Left Arrow)">
+              <svg aria-hidden="true" viewBox="0 0 24 24" width="15" height="15" fill="currentColor">
+                <rect x="4" y="5" width="2.5" height="14" rx="1"/>
+                <polygon points="18,5 8,12 18,19"/>
+              </svg>
+              <span class="key-grip" aria-hidden="true"></span>
+            </button>
+
+            <button type="button" class="din-key" id="nextBtn" aria-label="Next station" title="Next Station (Right Arrow)">
+              <svg aria-hidden="true" viewBox="0 0 24 24" width="15" height="15" fill="currentColor">
+                <polygon points="6,5 16,12 6,19"/>
+                <rect x="17.5" y="5" width="2.5" height="14" rx="1"/>
+              </svg>
+              <span class="key-grip" aria-hidden="true"></span>
+            </button>
+          </div>
+
+          <!-- Center-Right 3x2 Hardware Presets 1-6 -->
+          <div class="key-block-presets" id="presetSlots" role="group" aria-label="Station presets 1 to 6">
+            <button type="button" class="din-key preset-btn" data-slot="0">
+              <span class="preset-num">1</span>
+              <span class="preset-tag">EMPTY</span>
+              <span class="key-grip" aria-hidden="true"></span>
+            </button>
+            <button type="button" class="din-key preset-btn" data-slot="1">
+              <span class="preset-num">2</span>
+              <span class="preset-tag">EMPTY</span>
+              <span class="key-grip" aria-hidden="true"></span>
+            </button>
+            <button type="button" class="din-key preset-btn" data-slot="2">
+              <span class="preset-num">3</span>
+              <span class="preset-tag">EMPTY</span>
+              <span class="key-grip" aria-hidden="true"></span>
+            </button>
+            <button type="button" class="din-key preset-btn" data-slot="3">
+              <span class="preset-num">4</span>
+              <span class="preset-tag">EMPTY</span>
+              <span class="key-grip" aria-hidden="true"></span>
+            </button>
+            <button type="button" class="din-key preset-btn" data-slot="4">
+              <span class="preset-num">5</span>
+              <span class="preset-tag">EMPTY</span>
+              <span class="key-grip" aria-hidden="true"></span>
+            </button>
+            <button type="button" class="din-key preset-btn" data-slot="5">
+              <span class="preset-num">6</span>
+              <span class="preset-tag">EMPTY</span>
+              <span class="key-grip" aria-hidden="true"></span>
+            </button>
+          </div>
+
+          <!-- Far-Right Stack: LIB / Search Drawer Toggle & CLK / Sleep -->
+          <div class="key-block-right">
+            <button type="button" class="din-key din-key-wide" id="libraryBtn" aria-label="Toggle station library" aria-expanded="false" aria-controls="libraryPanel" title="Open / Collapse Station Library (L)">
+              <span class="key-icon-text">
+                <svg aria-hidden="true" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round">
+                  <circle cx="11" cy="11" r="7"/>
+                  <line x1="20" y1="20" x2="16.2" y2="16.2"/>
+                </svg>
+                <span>LIB</span>
+              </span>
+              <span class="key-grip" aria-hidden="true"></span>
+            </button>
+
+            <button type="button" class="din-key din-key-wide" id="sleepBtn" aria-label="Sleep timer" aria-pressed="false" title="Sleep Timer (OFF / 15m / 30m / 60m / 90m)">
+              <span class="key-label" id="sleepKeyLabel">CLK</span>
+              <span class="key-grip" aria-hidden="true"></span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </main>
+
+    <!-- SEPARATE COLLAPSIBLE STATION LIBRARY PANEL -->
+    <aside class="library-panel hidden" id="libraryPanel" aria-label="Station Library">
+      <div class="library-header">
+        <div class="lib-header-left">
+          <span class="lib-title">STATION LIBRARY</span>
+          <div class="tab-bar" role="tablist" aria-label="Station views">
+            <button type="button" class="tab-btn active" role="tab" id="tabDiscover" aria-selected="true" data-tab="discover">Discover</button>
+            <button type="button" class="tab-btn" role="tab" id="tabFavorites" aria-selected="false" data-tab="favorites">Favorites <span class="tab-count" id="favCount">0</span></button>
+            <button type="button" class="tab-btn" role="tab" id="tabRecents" aria-selected="false" data-tab="recents">Recent</button>
+          </div>
+        </div>
+
+        <div class="lib-header-actions">
+          <div class="lib-volume-mini">
+            <button type="button" class="mini-icon-btn" id="muteBtn" aria-label="Mute audio" aria-pressed="false" title="Mute (M)">
+              <svg id="volOnIcon" aria-hidden="true" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/>
+                <path d="M15.54 8.46a5 5 0 0 1 0 7.07"/>
+              </svg>
+              <svg id="volOffIcon" class="hidden" aria-hidden="true" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/>
+                <line x1="22" y1="9" x2="16" y2="15"/>
+                <line x1="16" y1="9" x2="22" y2="15"/>
+              </svg>
+            </button>
+            <label for="volumeSlider" class="visually-hidden">Volume</label>
+            <input type="range" id="volumeSlider" class="volume-slider" min="0" max="100" value="78">
+          </div>
+
+          <button type="button" class="mini-icon-btn" id="refreshBtn" aria-label="Refresh station list" title="Refresh stations">
+            <svg aria-hidden="true" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/>
+              <path d="M3 3v5h5"/>
+              <path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16"/>
+              <path d="M16 16h5v5"/>
+            </svg>
+          </button>
+
+          <button type="button" class="collapse-lib-btn" id="collapseLibBtn" aria-label="Collapse station library" title="Collapse Library">
+            <svg aria-hidden="true" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+              <polyline points="18 15 12 9 6 15"/>
+            </svg>
+            <span>Hide</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Search & Region/Genre Filters -->
+      <div class="filters-panel" id="filtersPanel">
+        <div class="filters-top-line">
+          <div class="search-row">
+            <label for="searchInput" class="visually-hidden">Search radio stations by name</label>
+            <svg class="search-icon" aria-hidden="true" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+              <circle cx="11" cy="11" r="8"/>
+              <line x1="21" y1="21" x2="16.65" y2="16.65"/>
+            </svg>
+            <input
+              type="search"
+              id="searchInput"
+              class="search-input"
+              placeholder="Search stations by name, city, or keyword..."
+              autocomplete="off"
+              spellcheck="false"
+            >
+            <button type="button" class="clear-search-btn hidden" id="clearSearchBtn" aria-label="Clear search">×</button>
+          </div>
+
+          <div class="select-grid">
+            <div class="field-group">
+              <label for="regionSelect" class="visually-hidden">Region</label>
+              <select id="regionSelect" name="region" class="hifi-select">
+                <option value="all">All Regions</option>
+              </select>
+            </div>
+
+            <div class="field-group">
+              <label for="countrySelect" class="visually-hidden">Country</label>
+              <select id="countrySelect" name="country" class="hifi-select">
+                <option value="">All Countries</option>
+              </select>
+            </div>
+
+            <div class="field-group">
+              <label for="genreSelect" class="visually-hidden">Genre</label>
+              <select id="genreSelect" name="genre" class="hifi-select">
+                <option value="">All Genres</option>
+              </select>
+            </div>
+
+            <div class="field-group">
+              <label for="sortSelect" class="visually-hidden">Sort by</label>
+              <select id="sortSelect" name="sort" class="hifi-select">
+                <option value="clickcount">Popular</option>
+                <option value="votes">Top Voted</option>
+                <option value="bitrate">Bitrate</option>
+                <option value="name">A – Z</option>
+              </select>
+            </div>
+          </div>
+        </div>
+
+        <div class="genre-pills" id="genrePills" role="group" aria-label="Quick genres"></div>
+      </div>
+
+      <!-- Station List -->
+      <div class="station-list-wrap" id="stationListWrap">
+        <div class="list-status-bar">
+          <span id="resultsSummary">Loading stations…</span>
+          <button type="button" class="reset-filters-btn hidden" id="resetFiltersBtn">Reset filters</button>
+        </div>
+
+        <ul class="station-list" id="stationList" aria-label="Radio stations"></ul>
+
+        <div class="list-footer">
+          <button type="button" class="load-more-btn hidden" id="loadMoreBtn">Load More Stations</button>
+        </div>
+      </div>
+    </aside>
+  </div>
+
+  <!-- Centralized Live Region for Accessibility Announcements -->
+  <div id="liveAnnouncer" class="visually-hidden" aria-live="polite" aria-atomic="true"></div>
+
+  <!-- Audio Element -->
+  <audio id="radioAudio" preload="none" crossorigin="anonymous"></audio>
+
+  <script src="../../node_modules/hls.js/dist/hls.min.js"></script>
+  <script src="audioEngine.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

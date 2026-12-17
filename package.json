@@ -1,0 +1,25 @@
+{
+  "name": "world-radio-fm",
+  "version": "1.0.0",
+  "description": "Compact modern hi-fi desktop FM radio powered by Radio Browser",
+  "main": "src/main.js",
+  "scripts": {
+    "start": "electron .",
+    "dev": "electron . --dev"
+  },
+  "keywords": [
+    "radio",
+    "fm",
+    "electron",
+    "desktop",
+    "streaming"
+  ],
+  "license": "MIT",
+  "dependencies": {
+    "@fontsource/roboto": "^5.3.1",
+    "hls.js": "^1.5.18"
+  },
+  "devDependencies": {
+    "electron": "^35.0.0"
+  }
+}
