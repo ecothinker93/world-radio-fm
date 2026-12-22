@@ -24,6 +24,14 @@ npm install
 npm start
 ```
 
+### Build Standalone Windows Installer (`.exe`)
+
+```bash
+npm run dist:win
+```
+
+Creates `dist/World Radio FM Setup 1.0.0.exe` (x64 NSIS installer with Desktop & Start Menu shortcuts and uninstaller).
+
 > **Note (npm 11+):** If npm blocks Electron's postinstall script, run `node node_modules/electron/install.js` once before `npm start`.
 
 ## Keyboard Shortcuts

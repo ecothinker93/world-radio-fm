@@ -14,6 +14,10 @@ let store = null;
 let libraryOpen = false;
 
 function createAppIcon() {
+  const pngPath = path.join(__dirname, '..', 'assets', 'world-radio-fm.png');
+  const img = nativeImage.createFromPath(pngPath);
+  if (!img.isEmpty()) return img;
+
   const svg = `
     <svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64">
       <rect width="64" height="64" rx="14" fill="#0d0e11"/>

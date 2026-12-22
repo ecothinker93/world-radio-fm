@@ -2,10 +2,12 @@
   "name": "world-radio-fm",
   "version": "1.0.0",
   "description": "Compact modern hi-fi desktop FM radio powered by Radio Browser",
+  "author": "ecothinker93",
   "main": "src/main.js",
   "scripts": {
     "start": "electron .",
-    "dev": "electron . --dev"
+    "dev": "electron . --dev",
+    "dist:win": "electron-builder --win nsis --x64"
   },
   "keywords": [
     "radio",
@@ -20,6 +22,42 @@
     "hls.js": "^1.5.18"
   },
   "devDependencies": {
-    "electron": "^35.0.0"
+    "electron": "^35.0.0",
+    "electron-builder": "^26.18.0"
+  },
+  "build": {
+    "appId": "com.ecothinker93.worldradiofm",
+    "productName": "World Radio FM",
+    "directories": {
+      "output": "dist"
+    },
+    "files": [
+      "src/**/*",
+      "assets/**/*",
+      "package.json"
+    ],
+    "win": {
+      "target": [
+        {
+          "target": "nsis",
+          "arch": [
+            "x64"
+          ]
+        }
+      ],
+      "icon": "assets/world-radio-fm.ico",
+      "artifactName": "${productName} Setup ${version}.${ext}"
+    },
+    "nsis": {
+      "oneClick": false,
+      "perMachine": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "shortcutName": "World Radio FM",
+      "installerIcon": "assets/world-radio-fm.ico",
+      "uninstallerIcon": "assets/world-radio-fm.ico",
+      "deleteAppDataOnUninstall": false
+    }
   }
 }
